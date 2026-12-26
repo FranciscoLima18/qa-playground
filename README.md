@@ -62,4 +62,6 @@ pytest.ini        Default options: browser, tracing, report
 
 ---
 
+Code written with AI (Claude), under my direction.
+
 Made by [Francisco Lima Grille](https://www.linkedin.com/in/francisco-lima-grille-61945b328) · Computer Engineering student and QA Automation apprentice.
