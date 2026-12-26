@@ -50,5 +50,6 @@ def test_items_persist_after_reload(todo: TodoPage, page: Page) -> None:
 
 def test_empty_input_is_not_added(todo: TodoPage) -> None:
     todo.new_todo.press("Enter")
+    todo.add("Real item")
 
-    expect(todo.items).to_have_count(0)
+    expect(todo.items).to_have_text(["Real item"])
