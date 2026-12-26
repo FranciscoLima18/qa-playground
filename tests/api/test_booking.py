@@ -24,13 +24,15 @@ BOOKING_SCHEMA = {
     "totalprice": int,
     "depositpaid": bool,
     "bookingdates": dict,
+    "additionalneeds": str,
 }
 
 
 def assert_matches_schema(body: dict) -> None:
     for field, expected_type in BOOKING_SCHEMA.items():
         assert field in body, f"Missing field: {field}"
-        assert isinstance(body[field], expected_type), f"{field} should be {expected_type.__name__}"
+        # type() instead of isinstance(): in Python, True is also an int
+        assert type(body[field]) is expected_type, f"{field} should be {expected_type.__name__}"
 
 
 def read_booking(api: APIRequestContext, booking_id: int) -> dict:
@@ -48,11 +50,13 @@ def booking_id(api: APIRequestContext, booker_token: str) -> int:
     new_id = response.json()["bookingid"]
     yield new_id
     api.delete(f"/booking/{new_id}", headers={"Cookie": f"token={booker_token}"})
+    # Check the booking itself, not the DELETE status: the API resets its data every 10 minutes
+    assert api.get(f"/booking/{new_id}").status == 404, f"Booking {new_id} was not deleted"
 
 
 def test_health_check(api: APIRequestContext) -> None:
     response = api.get("/ping")
-    assert response.status == 201
+    assert response.status == 201  # Restful-Booker quirk: the health check returns 201
 
 
 def test_created_booking_can_be_read_back(api: APIRequestContext, booking_id: int) -> None:
@@ -61,8 +65,7 @@ def test_created_booking_can_be_read_back(api: APIRequestContext, booking_id: in
     assert response.status == 200
     body = response.json()
     assert_matches_schema(body)
-    assert body["firstname"] == NEW_BOOKING["firstname"]
-    assert body["bookingdates"] == NEW_BOOKING["bookingdates"]
+    assert body == NEW_BOOKING
 
 
 def test_update_without_token_is_forbidden(api: APIRequestContext, booking_id: int) -> None:
@@ -106,4 +109,4 @@ def test_auth_with_bad_credentials_returns_no_token(api: APIRequestContext) -> N
     response = api.post("/auth", data={"username": "admin", "password": "wrong"})
 
     assert response.status == 200  # Restful-Booker answers 200 with a reason, not 401
-    assert "token" not in response.json()
+    assert response.json() == {"reason": "Bad credentials"}
