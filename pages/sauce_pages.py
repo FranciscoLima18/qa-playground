@@ -46,13 +46,19 @@ class CheckoutFlow:
 
     def __init__(self, page: Page) -> None:
         self.page = page
-        self.cart_items = by_data_test(page, "inventory-item")
+        self.item_names = by_data_test(page, "inventory-item-name")
+        self.item_prices = by_data_test(page, "inventory-item-price")
+        self.subtotal = by_data_test(page, "subtotal-label")
+        self.tax = by_data_test(page, "tax-label")
+        self.total = by_data_test(page, "total-label")
         self.complete_header = by_data_test(page, "complete-header")
 
-    def checkout(self, first_name: str, last_name: str, postal_code: str) -> None:
+    def fill_information(self, first_name: str, last_name: str, postal_code: str) -> None:
         by_data_test(self.page, "checkout").click()
         by_data_test(self.page, "firstName").fill(first_name)
         by_data_test(self.page, "lastName").fill(last_name)
         by_data_test(self.page, "postalCode").fill(postal_code)
         by_data_test(self.page, "continue").click()
+
+    def finish(self) -> None:
         by_data_test(self.page, "finish").click()

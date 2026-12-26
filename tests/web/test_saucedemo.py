@@ -6,7 +6,7 @@ Test users and the shared password are published on the SauceDemo login page.
 import pytest
 from playwright.sync_api import Page, expect
 
-from pages.sauce_pages import CheckoutFlow, InventoryPage, LoginPage
+from pages.sauce_pages import BASE_URL, CheckoutFlow, InventoryPage, LoginPage
 
 pytestmark = pytest.mark.web
 
@@ -23,7 +23,7 @@ def login_page(page: Page) -> LoginPage:
 def test_standard_user_can_log_in(login_page: LoginPage, page: Page) -> None:
     login_page.login("standard_user", PASSWORD)
 
-    expect(page).to_have_url("https://www.saucedemo.com/inventory.html")
+    expect(page).to_have_url(f"{BASE_URL}inventory.html")
     expect(InventoryPage(page).title).to_have_text("Products")
 
 
@@ -55,8 +55,14 @@ def test_checkout_flow_completes_order(login_page: LoginPage, page: Page) -> Non
 
     inventory.open_cart()
     checkout = CheckoutFlow(page)
-    expect(checkout.cart_items).to_have_count(2)
+    expect(checkout.item_names).to_have_text(["Sauce Labs Backpack", "Sauce Labs Bike Light"])
+    expect(checkout.item_prices).to_have_text(["$29.99", "$9.99"])
 
-    checkout.checkout("Ada", "Lovelace", "11300")
+    checkout.fill_information("Ada", "Lovelace", "11300")
+    expect(checkout.subtotal).to_have_text("Item total: $39.98")
+    expect(checkout.tax).to_have_text("Tax: $3.20")
+    expect(checkout.total).to_have_text("Total: $43.18")
+
+    checkout.finish()
 
     expect(checkout.complete_header).to_have_text("Thank you for your order!")
