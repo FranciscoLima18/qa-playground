@@ -3,24 +3,24 @@
 [![tests](https://github.com/FranciscoLima18/qa-playground/actions/workflows/tests.yml/badge.svg)](https://github.com/FranciscoLima18/qa-playground/actions/workflows/tests.yml)
 [![report](https://img.shields.io/badge/report-latest-blue)](https://franciscolima18.github.io/qa-playground/)
 
-A public test automation portfolio: end-to-end web tests and API tests written in **Python** with **Playwright** and **pytest**, running in **GitHub Actions** on every push and every night, with the latest HTML report published to **GitHub Pages**.
+A public test automation portfolio: end-to-end web tests and API tests written in **Python** with **Playwright** and **pytest**, running in **GitHub Actions** on every push to `main`, on every pull request and once a day, with the latest HTML report published to **GitHub Pages**.
 
-All targets are public practice applications built for testing. No real or private systems are involved.
+All targets are public practice applications built for testing. No real or private systems are involved. These sites belong to third parties, so a failed run can also mean that one of them is down or has changed.
 
 ## What is tested
 
 | Suite | Target | Covers |
 |---|---|---|
 | `tests/web/test_todomvc.py` | [TodoMVC demo](https://demo.playwright.dev/todomvc/) | Add, complete, filter and delete items; persistence after reload; empty input |
-| `tests/web/test_saucedemo.py` | [Sauce Demo](https://www.saucedemo.com/) | Successful login, data-driven invalid logins, full checkout flow |
-| `tests/api/test_booking.py` | [Restful-Booker](https://restful-booker.herokuapp.com/) | Health check, create/read/update/delete, auth rules, response schema |
+| `tests/web/test_saucedemo.py` | [Sauce Demo](https://www.saucedemo.com/) | Successful login, data-driven invalid logins, full checkout flow with items, prices and totals |
+| `tests/api/test_booking.py` | [Restful-Booker](https://restful-booker.herokuapp.com/) | Health check, create/read/update/delete, update and delete rejected without a token, response schema |
 
 ## Design choices
 
 - **Page Object Model** (`pages/`) keeps selectors out of the tests, so a UI change is fixed in one place.
 - **Web-first assertions** (`expect(...)`) wait automatically instead of using sleeps, which keeps the suite stable.
 - **One tool for UI and API:** API tests use Playwright's built-in request context, no extra HTTP library.
-- **Self-cleaning test data:** each API test creates its own booking and deletes it afterwards.
+- **Self-cleaning test data:** each API test that needs a booking creates its own and deletes it afterwards.
 - **Debuggable failures:** screenshots and Playwright traces are kept only when a test fails and uploaded as CI artifacts.
 
 ## Run locally
