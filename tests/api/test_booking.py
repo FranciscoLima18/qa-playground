@@ -33,6 +33,13 @@ def assert_matches_schema(body: dict) -> None:
         assert isinstance(body[field], expected_type), f"{field} should be {expected_type.__name__}"
 
 
+def read_booking(api: APIRequestContext, booking_id: int) -> dict:
+    """Read a booking again to check what the API really stored."""
+    response = api.get(f"/booking/{booking_id}")
+    assert response.status == 200, f"Booking {booking_id} could not be read: {response.status}"
+    return response.json()
+
+
 @pytest.fixture
 def booking_id(api: APIRequestContext, booker_token: str) -> int:
     """Create a fresh booking for the test and delete it afterwards."""
@@ -62,6 +69,14 @@ def test_update_without_token_is_forbidden(api: APIRequestContext, booking_id: i
     response = api.put(f"/booking/{booking_id}", data={**NEW_BOOKING, "totalprice": 1})
 
     assert response.status == 403
+    assert read_booking(api, booking_id) == NEW_BOOKING
+
+
+def test_delete_without_token_is_forbidden(api: APIRequestContext, booking_id: int) -> None:
+    response = api.delete(f"/booking/{booking_id}")
+
+    assert response.status == 403
+    assert read_booking(api, booking_id) == NEW_BOOKING
 
 
 def test_update_with_token_changes_booking(
@@ -73,8 +88,8 @@ def test_update_with_token_changes_booking(
     )
 
     assert response.status == 200
-    assert response.json()["totalprice"] == 200
-    assert response.json()["additionalneeds"] == "Late checkout"
+    assert response.json() == updated
+    assert read_booking(api, booking_id) == updated
 
 
 def test_deleted_booking_is_not_found(api: APIRequestContext, booker_token: str) -> None:
